@@ -18,6 +18,7 @@ When working in this repository or in a project that includes these skills, you 
 ## Skill Discovery
 When asked to perform a Taigi task, silently read the `SKILL.md` in the matching directory before proceeding:
 
+*   **Review POJ font design and generate an offline report:** `poj-font-design-guideline/SKILL.md`
 *   **Whole .doc → PDF pipeline, stage scripts, NN_<title>_<descriptor> files:** `taigi-doc-pipeline/SKILL.md`
 *   **POJ/KPL conversion, tone placement, KonvertToPoj API:** `taigi-roman-orthography-converter/SKILL.md`
 *   **Han-Lo spacing, punctuation, foreign-word protection:** `taigi-han-lo-formatter/SKILL.md`

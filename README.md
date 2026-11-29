@@ -1,10 +1,12 @@
 # PehoejiSkills
 
-Twelve agent skills for POJ font engineering, Taigi language processing, and document publishing. The nine language and publishing skills come from [Taigibun Agent Skills](https://github.com/Taigibun/taigibun-agent-skills).
+Thirteen agent skills for POJ font engineering, Taigi language processing, and document publishing. The nine language and publishing skills come from [Taigibun Agent Skills](https://github.com/Taigibun/taigibun-agent-skills).
 
 ## Skills Included
 
 ### POJ font engineering
+
+* [poj-font-design-guideline](poj-font-design-guideline/SKILL.md) reviews a font or folder of fonts and produces one offline HTML report per face with visual evidence and copyable repair prompts. [Download the skill](poj-font-design-guideline.skill).
 
 * [poj-mark-design](.agents/skills/poj-mark-design/SKILL.md) guides the design and attachment of tone marks, dotted o and superscript nasal forms.
 * [poj-shaping-audit](.agents/skills/poj-shaping-audit/SKILL.md) checks normalization, positioning and fallback in built fonts. Its example commands use the [PehoejiFont tools](https://github.com/PehoejiFont/PehoejiFont.github.io/tree/main/tools).
