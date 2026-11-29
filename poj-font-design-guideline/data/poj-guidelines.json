@@ -1,0 +1,592 @@
+{
+  "groups": [
+    {
+      "id": "dot",
+      "title": [
+        "Upper-right dot",
+        "右上點"
+      ],
+      "check": [
+        "Place the dot as close as possible to the upper-right curve of o/O while retaining a visible gap at reading size. Enlarge to check for touching outlines. Compare with the original tittle and check clearance to the tone and following h.",
+        "點應盡量貼近 o／O 的右上弧線，內文字級仍能看出空隙。放大確認輪廓沒有接觸，對照原字體的 i 點，並檢查與調號、後方 h 的距離。"
+      ],
+      "fix": [
+        "Inspect the upper-right attachment on the shaped base, then compare advance and kerning beside h.",
+        "檢查塑形後基底字的右上錨點，再比較 h 前的字寬與字距。"
+      ],
+      "source": "test.html · tools/poj_specimen.py",
+      "samples": [
+        "o͘ O͘",
+        "o͘h",
+        "tńg--khì-o͘h",
+        "Hō͘-sòaⁿ",
+        "Ô͘-chhiû",
+        "O͘ Ó͘ Ō͘ O̍͘",
+        "o͘ⁿ"
+      ]
+    },
+    {
+      "id": "drawing",
+      "title": [
+        "Drawing and stroke fidelity",
+        "新增字形與筆畫風格"
+      ],
+      "check": [
+        "Compare with native i, j, ë, í, ī, l and n at the same size and weight. Match dot contour and diameter, stroke thickness, contrast, terminal cuts, corner radius, slant and serif treatment. Use the original file when available.",
+        "同字級、同字重對照原字體的 i、j、ë、í、ī、l、n。檢查點的輪廓及直徑、線寬、粗細對比、收筆角度、轉角、傾斜與襯線。可載入原始字體比對。"
+      ],
+      "fix": [
+        "Identify the original donor glyph and component. Compare outlines at the same UPM and axis settings. Reuse its dot or stroke treatment, then verify the repaired mark at reading size.",
+        "指出原字體的參照字與組件，以相同 UPM 與變數軸設定比較輪廓，沿用點形或筆畫處理，再以內文字級複驗。"
+      ],
+      "source": "poj-mark-design · AGENTS.md",
+      "samples": [
+        "i j ë o͘ o̤ ṳ",
+        "l í ī i̍ A̍ M̍",
+        "n ⁿ piⁿ"
+      ]
+    },
+    {
+      "id": "coastal",
+      "title": [
+        "Coastal vowels",
+        "海口腔元音"
+      ],
+      "check": [
+        "Look for two distinct dots below the vowel, centered in the family’s style. Check clearance above and below in a wrapped line.",
+        "檢查元音下方兩點是否清楚、置中且風格一致，並確認換行後調號不碰鄰行。"
+      ],
+      "fix": [
+        "Compare U+0324 attachment on o and u with the outlines of ṳ and Ṳ. Inspect line metrics if clipping occurs only across lines.",
+        "比較 o、u 的 U+0324 錨點與 ṳ、Ṳ 的輪廓。若僅在換行時裁切，請檢查行高度量。"
+      ],
+      "source": "KonvertToPoj · haikau / iTaigi #1427 / 台日新辭書 #1452",
+      "samples": [
+        "kó̤",
+        "kóe",
+        "tiān-chṳ́-gia̍p",
+        "ṳ̂iⁿ",
+        "o̤ O̤ ṳ Ṳ"
+      ]
+    },
+    {
+      "id": "nasal",
+      "title": [
+        "Nasal and syllabic tones",
+        "上標鼻音與成音節鼻音"
+      ],
+      "check": [
+        "Read across ⁿ into the hyphen. Check its height, stroke weight and space on both sides. Check the tone over n in ng.",
+        "觀察 ⁿ 接連字符的字距、筆畫粗細及高度，並確認 ng 的調號位於 n 上。"
+      ],
+      "fix": [
+        "Inspect the superior’s own advance and sidebearings, then the top anchors on m and n.",
+        "檢查上標字的字寬、左右邊界，以及 m、n 的上方錨點。"
+      ],
+      "source": "test.html · tools/poj_specimen.py",
+      "samples": [
+        "piⁿ",
+        "saⁿ-koan",
+        "hoaⁿ-hí",
+        "chia̍h-pn̄g",
+        "m̍ n̍ ḿ m̄ m̂ n̂ ǹ n̄",
+        "M̍ N̍g"
+      ]
+    },
+    {
+      "id": "letters",
+      "title": [
+        "Letters and tone shapes",
+        "字母與調號字形"
+      ],
+      "check": [
+        "Compare letters, digraphs and case forms. The vertical stroke replaces the tittle on i and matches the height of the native accents.",
+        "比較大小寫、單字母與複合字母。i 上的直調號應取代原點，高度與字體原有調號協調。"
+      ],
+      "fix": [
+        "Inspect soft-dotted substitution and the family’s accent components on narrow and wide bases.",
+        "檢查 i 的去點替換規則，以及寬窄基底字上的調號組件。"
+      ],
+      "source": "letters.html · tools/poj_specimen.py",
+      "samples": [
+        "a b ch chh e g h i j k kh l m n ng o o͘ p ph s t th u ⁿ",
+        "A B CH CHH E G H I J K KH L M N NG O O͘ P PH S T TH U",
+        "i í ì î ī i̍",
+        "A̍ E̍ I̍ O̍ U̍",
+        "ji̍t",
+        "Mi̍h-kiāⁿ"
+      ]
+    },
+    {
+      "id": "words",
+      "title": [
+        "Tone matrix · dictionary words",
+        "聲調表・辭典詞例"
+      ],
+      "check": [
+        "Each filled cell contains a recorded headword. A dash means this set has no example. Read the marked syllable in context. POJ tone 9 uses a breve.",
+        "有詞例的格子取自辭典。橫線表示本組未收例詞。請在音節中檢查調號位置。白話字第九調使用短音符。"
+      ],
+      "fix": [
+        "Trace the marked syllable in NFC and NFD. Check the base reaching mark positioning and compare against the family’s native accents.",
+        "比較 NFC 與 NFD 音節，檢查定位階段的基底字及字體原有調號。"
+      ],
+      "source": "ChhoeTaigi⁺ · 20261027_035720",
+      "samples": []
+    },
+    {
+      "id": "lines",
+      "title": [
+        "Connected text",
+        "連寫與句子"
+      ],
+      "check": [
+        "Read at paragraph size. Check double hyphens, punctuation and the rhythm of adjacent letters. Select a word for a closer look.",
+        "以內文大小閱讀，檢查雙連字符、標點及字距。點選詞語可放大檢視。"
+      ],
+      "fix": [
+        "Compare the same word alone and inside the line. Inspect advances, sidebearings and kerning for the first pair where spacing changes.",
+        "比較單詞與句中相同詞語的字距，從第一個異常字對檢查字寬、邊界與字偶距。"
+      ],
+      "source": "AGENTS.md / MozTW CC0 · wikimedia-commons-poj.txt / iTaigi #319",
+      "samples": [
+        "Chhù-piⁿ tńg--khì-o͘h, saⁿ-koan lóng hó-sè, kiⁿ-á-ji̍t chin hoaⁿ-hí!",
+        "Ài-súi m̄-kiaⁿ lâu-phīⁿ-chúi.",
+        "Ba̍k-chiu hoe-hoe, pû-á khòaⁿ-chò chhài-koe.",
+        "Só͘-í góa kóng hit-ê sò͘-suh-leh?"
+      ]
+    },
+    {
+      "id": "kpl",
+      "title": [
+        "KPL tone 9 · supplementary",
+        "教育部羅馬字第九調・附加檢查"
+      ],
+      "check": [
+        "Check the double acute above dotless i. Recorded separately from the POJ verdict.",
+        "檢查去點 i 上方的雙尖音符。此項與白話字評分分開記錄。"
+      ],
+      "fix": [
+        "Inspect the double acute and soft-dotted substitution on i.",
+        "檢查雙尖音符與 i 的去點替換。"
+      ],
+      "source": "Taigi Roman Orthography Converter · linguistic_rules.md",
+      "samples": [
+        "i̋",
+        "I̋"
+      ]
+    }
+  ],
+  "matrix": [
+    {
+      "base": "a",
+      "samples": [
+        {
+          "text": "pha",
+          "tone": 1,
+          "source": "ITaigi_6163"
+        },
+        {
+          "text": "nái",
+          "tone": 2,
+          "source": "ITaigi_471"
+        },
+        {
+          "text": "tàu",
+          "tone": 3,
+          "source": "ITaigi_2873"
+        },
+        {
+          "text": "kah",
+          "tone": 4,
+          "source": "ITaigi_2102"
+        },
+        {
+          "text": "gâu",
+          "tone": 5,
+          "source": "ITaigi_1228"
+        },
+        {
+          "text": "hāi",
+          "tone": 7,
+          "source": "ITaigi_470"
+        },
+        {
+          "text": "a̍h",
+          "tone": 8,
+          "source": "KamUilimTaigiJitian_55"
+        },
+        {
+          "text": "chhăi",
+          "tone": 9,
+          "source": "ITaigi_15162"
+        }
+      ]
+    },
+    {
+      "base": "e",
+      "samples": [
+        {
+          "text": "keⁿ",
+          "tone": 1,
+          "source": "ITaigi_971"
+        },
+        {
+          "text": "éng",
+          "tone": 2,
+          "source": "ITaigi_7820"
+        },
+        {
+          "text": "chè",
+          "tone": 3,
+          "source": "KamUilimTaigiJitian_1223"
+        },
+        {
+          "text": "peh",
+          "tone": 4,
+          "source": "ITaigi_14868"
+        },
+        {
+          "text": "phê",
+          "tone": 5,
+          "source": "ITaigi_1895"
+        },
+        {
+          "text": "chē",
+          "tone": 7,
+          "source": "KamUilimTaigiJitian_1238"
+        },
+        {
+          "text": "e̍h",
+          "tone": 8,
+          "source": "KamUilimTaigiJitian_3804"
+        },
+        {
+          "text": "te̍h-lĕh",
+          "tone": 9,
+          "source": "TaijitToaSutian_109499"
+        }
+      ]
+    },
+    {
+      "base": "i",
+      "samples": [
+        {
+          "text": "sim",
+          "tone": 1,
+          "source": "ITaigi_15824"
+        },
+        {
+          "text": "chí",
+          "tone": 2,
+          "source": "ITaigi_16262"
+        },
+        {
+          "text": "tìn",
+          "tone": 3,
+          "source": "ITaigi_3271"
+        },
+        {
+          "text": "kih",
+          "tone": 4,
+          "source": "ITaigi_828"
+        },
+        {
+          "text": "phî",
+          "tone": 5,
+          "source": "ITaigi_475"
+        },
+        {
+          "text": "tīⁿ",
+          "tone": 7,
+          "source": "ITaigi_14280"
+        },
+        {
+          "text": "i̍h",
+          "tone": 8,
+          "source": "KamUilimTaigiJitian_7896"
+        }
+      ]
+    },
+    {
+      "base": "o",
+      "samples": [
+        {
+          "text": "pho",
+          "tone": 1,
+          "source": "ITaigi_7821"
+        },
+        {
+          "text": "sóe",
+          "tone": 2,
+          "source": "ITaigi_1892"
+        },
+        {
+          "text": "tòe",
+          "tone": 3,
+          "source": "ITaigi_4517"
+        },
+        {
+          "text": "kok",
+          "tone": 4,
+          "source": "ITaigi_1094"
+        },
+        {
+          "text": "bôe",
+          "tone": 5,
+          "source": "ITaigi_3293"
+        },
+        {
+          "text": "nōa",
+          "tone": 7,
+          "source": "ITaigi_1258"
+        },
+        {
+          "text": "o̍h",
+          "tone": 8,
+          "source": "KamUilimTaigiJitian_15953"
+        },
+        {
+          "text": "iŏ-káng",
+          "tone": 9,
+          "source": "ITaigi_5848"
+        }
+      ]
+    },
+    {
+      "base": "u",
+      "samples": [
+        {
+          "text": "chu",
+          "tone": 1,
+          "source": "ITaigi_638"
+        },
+        {
+          "text": "tún",
+          "tone": 2,
+          "source": "ITaigi_1970"
+        },
+        {
+          "text": "hiù",
+          "tone": 3,
+          "source": "ITaigi_474"
+        },
+        {
+          "text": "sut",
+          "tone": 4,
+          "source": "ITaigi_1027"
+        },
+        {
+          "text": "chû",
+          "tone": 5,
+          "source": "ITaigi_2290"
+        },
+        {
+          "text": "hūi",
+          "tone": 7,
+          "source": "ITaigi_2834"
+        },
+        {
+          "text": "u̍t",
+          "tone": 8,
+          "source": "ITaigi_16514"
+        },
+        {
+          "text": "khiŭ-ián",
+          "tone": 9,
+          "source": "ITaigi_1277"
+        }
+      ]
+    },
+    {
+      "base": "o͘",
+      "samples": [
+        {
+          "text": "so͘",
+          "tone": 1,
+          "source": "ITaigi_4825"
+        },
+        {
+          "text": "tó͘",
+          "tone": 2,
+          "source": "ITaigi_7837"
+        },
+        {
+          "text": "kò͘",
+          "tone": 3,
+          "source": "ITaigi_5100"
+        },
+        {
+          "text": "mo͘h",
+          "tone": 4,
+          "source": "KamUilimTaigiJitian_15121"
+        },
+        {
+          "text": "hô͘",
+          "tone": 5,
+          "source": "ITaigi_13343"
+        },
+        {
+          "text": "tō͘",
+          "tone": 7,
+          "source": "ITaigi_2747"
+        },
+        {
+          "text": "mo̍͘h",
+          "tone": 8,
+          "source": "KamUilimTaigiJitian_15122"
+        },
+        {
+          "text": "nŏ͘-sín",
+          "tone": 9,
+          "source": "ITaigi_5930"
+        }
+      ]
+    },
+    {
+      "base": "m",
+      "samples": [
+        {
+          "text": "ḿ",
+          "tone": 2,
+          "source": "KamUilimTaigiJitian_14939"
+        },
+        {
+          "text": "hmh",
+          "tone": 4,
+          "source": "KamUilimTaigiJitian_5810"
+        },
+        {
+          "text": "m̂",
+          "tone": 5,
+          "source": "KamUilimTaigiJitian_14942"
+        },
+        {
+          "text": "m̄",
+          "tone": 7,
+          "source": "KamUilimTaigiJitian_14945"
+        },
+        {
+          "text": "hm̍h",
+          "tone": 8,
+          "source": "KamUilimTaigiJitian_5811"
+        }
+      ]
+    },
+    {
+      "base": "ng",
+      "samples": [
+        {
+          "text": "kng",
+          "tone": 1,
+          "source": "ITaigi_4745"
+        },
+        {
+          "text": "sńg",
+          "tone": 2,
+          "source": "ITaigi_11523"
+        },
+        {
+          "text": "hǹg",
+          "tone": 3,
+          "source": "KamUilimTaigiJitian_5820"
+        },
+        {
+          "text": "hngh",
+          "tone": 4,
+          "source": "KamUilimTaigiJitian_5828"
+        },
+        {
+          "text": "n̂g",
+          "tone": 5,
+          "source": "KamUilimTaigiJitian_15412"
+        },
+        {
+          "text": "n̄g",
+          "tone": 7,
+          "source": "KamUilimTaigiJitian_15418"
+        },
+        {
+          "text": "n̍gh",
+          "tone": 8,
+          "source": "KamUilimTaigiJitian_15455"
+        }
+      ]
+    },
+    {
+      "base": "o̤",
+      "samples": [
+        {
+          "text": "o̤",
+          "tone": 1,
+          "source": "TaijitToaSutian_101058"
+        },
+        {
+          "text": "kó̤",
+          "tone": 2,
+          "source": "KonvertToPoj · koe2(漳)/kor2(泉)"
+        },
+        {
+          "text": "ò̤",
+          "tone": 3,
+          "source": "TaijitToaSutian_101061"
+        },
+        {
+          "text": "o̤h",
+          "tone": 4,
+          "source": "TaijitToaSutian_101062"
+        },
+        {
+          "text": "bô̤",
+          "tone": 5,
+          "source": "ITaigi_12768"
+        },
+        {
+          "text": "phō̤",
+          "tone": 7,
+          "source": "ITaigi_4347"
+        }
+      ]
+    },
+    {
+      "base": "ṳ",
+      "samples": [
+        {
+          "text": "ṳ",
+          "tone": 1,
+          "source": "TaijitToaSutian_100819"
+        },
+        {
+          "text": "tiān-chṳ́-gia̍p",
+          "tone": 2,
+          "source": "ITaigi_1427"
+        },
+        {
+          "text": "ṳ̀",
+          "tone": 3,
+          "source": "TaijitToaSutian_100821"
+        },
+        {
+          "text": "khṳh",
+          "tone": 4,
+          "source": "TaijitToaSutian_102529"
+        },
+        {
+          "text": "hṳ̂",
+          "tone": 5,
+          "source": "ITaigi_4346"
+        },
+        {
+          "text": "ṳ̄",
+          "tone": 7,
+          "source": "TaijitToaSutian_100823"
+        },
+        {
+          "text": "kṳ̍h",
+          "tone": 8,
+          "source": "TaijitToaSutian_102526"
+        }
+      ]
+    }
+  ]
+}
