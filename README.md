@@ -31,6 +31,30 @@ Thirteen agent skills for POJ font engineering, Taigi language processing, and d
 
 ## Installation
 
+### With `npx skills` (recommended)
+
+Requires Node.js 22.20 or later. No clone needed — install all thirteen skills into your project, or one skill at a time:
+
+```sh
+# All thirteen skills
+npx skills add PehoejiKesi/PehoejiSkills --skill '*' -y
+
+# One skill only
+npx skills add PehoejiKesi/PehoejiSkills --skill taigi-roman-orthography-converter -y
+
+# List the skills in this repo without installing
+npx skills add PehoejiKesi/PehoejiSkills --list
+```
+
+This installs the skills for Claude Code, Codex, Antigravity, Cursor, OpenCode and 40+ other agents (`.agents/skills/`, `.claude/skills/`), and writes a `skills-lock.json` pinning the exact commit. Check for updates and update them with:
+
+```sh
+npx skills check
+npx skills update
+```
+
+### By cloning
+
 Clone the collection and open it as your workspace.
 
 ```sh
