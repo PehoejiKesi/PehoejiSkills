@@ -66,7 +66,8 @@
         "kóe",
         "tiān-chṳ́-gia̍p",
         "ṳ̂iⁿ",
-        "o̤ O̤ ṳ Ṳ"
+        "o̤ O̤ ṳ Ṳ",
+        "kŏ̤ Ŏ̤ O̤̍ Ṳ̍"
       ]
     },
     {
@@ -86,11 +87,12 @@
       "source": "test.html · tools/poj_specimen.py",
       "samples": [
         "piⁿ",
+        "íⁿ îⁿ īⁿ i̍ⁿ éⁿ óⁿ o͘ⁿ",
         "saⁿ-koan",
         "hoaⁿ-hí",
         "chia̍h-pn̄g",
         "m̍ n̍ ḿ m̄ m̂ n̂ ǹ n̄",
-        "M̍ N̍g"
+        "M̍ N̍g M̄-sī"
       ]
     },
     {
@@ -113,6 +115,7 @@
         "A B CH CHH E G H I J K KH L M N NG O O͘ P PH S T TH U",
         "i í ì î ī i̍",
         "A̍ E̍ I̍ O̍ U̍",
+        "A̍ E̍ I̍ O̍ U̍ O̍͘ M̍ N̍g Ṳ̍ O̤̍",
         "ji̍t",
         "Mi̍h-kiāⁿ"
       ]

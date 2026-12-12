@@ -1,4 +1,6 @@
 """Compile an AI's saved review and verified evidence into one offline HTML file."""
+from demo import demo_sections
+import subprocess
 import argparse
 import base64
 import hashlib
@@ -23,7 +25,7 @@ def prompt_block(index, text):
             f'<button data-prompt="prompt-{index}">Copy prompt</button></details>')
 
 
-def render(evidence_path, review_path):
+def render(evidence_path, review_path, font=None):
     raw = evidence_path.read_bytes()
     meta = json.loads(raw)
     review = json.loads(review_path.read_text())
@@ -85,6 +87,12 @@ def render(evidence_path, review_path):
                     failures='<details><summary>Shaping failures</summary><ul><li>'+'</li><li>'.join(failed)+'</li></ul></details>' if failed else '',
                     findings='<section><h2>Findings</h2>'+''.join(findings)+'</section>' if findings else '',
                     combined='<section><h2>Combined repair prompt</h2>'+prompt_block('all','\n\n'.join(prompts))+'</section>' if prompts else '')
+    candidate = font or meta.get('candidate_path')
+    if not candidate or not Path(candidate).is_file():
+        raise ValueError('Supply the audited TTF or OTF with --font to build the reading specimens')
+    if hashlib.sha256(Path(candidate).read_bytes()).hexdigest() != meta['sha256']:
+        raise ValueError('Specimen font differs from reviewed font')
+    sections['demo'], sections['demo_font'] = demo_sections(candidate)
     return Template(TEMPLATE.read_text()).substitute(sections)
 
 
@@ -92,13 +100,14 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('evidence',type=Path)
     parser.add_argument('review',type=Path)
+    parser.add_argument('--font', type=Path, help='Audited face for older or relocated evidence')
     parser.add_argument('--out',type=Path,required=True)
     args=parser.parse_args()
     try:
-        html = render(args.evidence,args.review)
+        html = render(args.evidence,args.review,args.font)
         args.out.parent.mkdir(parents=True,exist_ok=True)
         with NamedTemporaryFile(mode='w', encoding='utf-8',dir=args.out.parent,delete=False) as f:
             f.write(html)
         Path(f.name).replace(args.out)
-    except (KeyError,IndexError,TypeError,ValueError,OSError) as error:
+    except (KeyError,IndexError,TypeError,ValueError,OSError,subprocess.SubprocessError) as error:
         parser.exit(1,f'Cannot build report: {error}\n')
