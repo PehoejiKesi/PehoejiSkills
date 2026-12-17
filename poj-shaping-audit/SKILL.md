@@ -1,0 +1,42 @@
+---
+name: poj-shaping-audit
+description: Run fast CLI HarfBuzz shaping and table diagnostics on built TTF/OTF Taigi POJ & Hakka Pha̍k-fa-sṳ fonts. Use for cmap, normalization parity, fi-ligature, and feature-sweep checks during debugging or CI.
+---
+
+# Audit POJ & Pha̍k-fa-sṳ Shaping & Invariants
+
+Diagnose Taigi POJ and Hakka Pha̍k-fa-sṳ rendering deterministically across Unicode input forms, OpenType GSUB/GPOS features, and font architecture tables.
+
+Consult [`references/poj-knowledge-and-issues.md`](references/poj-knowledge-and-issues.md) when diagnosing flagged defects or checking gate-to-category mappings (`I-01`–`I-11`).
+
+## 1. Run deterministic shaping & context × feature sweep
+
+Execute against any built `.ttf` or `.otf` (using a Python 3.10+ environment with `fontTools` and `uharfbuzz`, e.g. a project `.venv/bin/python`):
+
+```sh
+python3 <SKILL_DIR>/tools/context_sweep.py FONT [--original ORIG_FONT] --out sweep.json [--deep]
+```
+
+`context_sweep.py` always exits `0`, prints `X/N faces flagged` to stderr, and writes `sweep.json` keyed by font stem (`{ "<stem>": { ... } }`), reporting `missing_codepoints`, `normalization_failures`, `normalization_warnings`, `double_hyphen_preserved`, `monospace_mismatches`, `lsb_mismatches`, `vmtx_missing_count`, `lost_original_features`, and `context_sweep_flags` (mapped to `I-01`–`I-11` per `references/poj-knowledge-and-issues.md` Section 4).
+
+## 2. Generate visual plates & targeted zooms
+
+When `sweep.json` flags a defect, shows `normalization_warnings`, or you need visual proof of spacing/style behavior (requires `Pillow` plus `hb-view`/`hb-shape` on `PATH`):
+
+```sh
+python3 <SKILL_DIR>/tools/prepare.py FONT [--original ORIG_FONT] --out WORK
+```
+
+For targeted inspection of a failing cluster under a specific feature, render a zoomed strip via `hb-view`:
+
+```sh
+hb-view FONT --font-size=96 --features=ss01 --margin=12 -o zoom.png "Chhù-piⁿ Mi̍h-kiāⁿ"
+```
+
+When comparing HarfBuzz against CoreText or DirectWrite, normalize test strings with **NFC** so `U+207F` (`ⁿ`) stays intact.
+
+## 3. Completion criteria
+
+1. Inspect `sweep.json` (checking all 8 gate fields plus `normalization_warnings`) and account for every flagged item.
+2. Inspect rendered `prepare.py` plates (`01-alphabet.png`–`07-features.png`) or targeted `hb-view` zoom PNGs with your image-reading tool whenever defects or visual warnings are investigated.
+3. Report every unresolved failure with its failing cluster, OpenType feature, gate field, and visual observation.

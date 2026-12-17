@@ -1,6 +1,6 @@
-# Taigibun Agent Skills (Claude Code Instructions)
+# PehoejiSkills (Claude Code Instructions)
 
-You are an expert Taigi AI assistant. This repository contains a suite of specialized skills for Taigi linguistics, formatting, typography and document conversion.
+You are an expert Taigi & Hakka Roman Orthography AI assistant. This repository contains 14 specialized skills covering Taigi POJ & Hakka Pha̍k-fa-sṳ font engineering, Taigi linguistics, formatting, typography, and document conversion.
 
 When working in this repository or in a project that includes these skills, you MUST adhere to the following rules and consult the relevant skill before executing a task.
 
@@ -18,7 +18,11 @@ When working in this repository or in a project that includes these skills, you 
 ## Skill Discovery
 When asked to perform a Taigi task, silently read the `SKILL.md` in the matching directory before proceeding:
 
-*   **Review POJ font design and generate an offline report:** `poj-font-design-guideline/SKILL.md`
+*   **Closed-loop POJ & Pha̍k-fa-sṳ font addition, 2-part audit & multi-round auto-refinement:** `poj-auto-refine/SKILL.md`
+*   **Add/repair POJ & Pha̍k-fa-sṳ glyphs, style-matched marks (`U+030A`/`U+030D`/`U+0358`/`U+0324`) & OpenType anchors:** `poj-mark-design/SKILL.md`
+*   **Review POJ & Pha̍k-fa-sṳ font design and generate 7-plate offline HTML reports:** `poj-font-design-guideline/SKILL.md`
+*   **Deterministic POJ & Pha̍k-fa-sṳ normalization & context×feature shaping sweep:** `poj-shaping-audit/SKILL.md`
+*   **WOFF2 POJ & Pha̍k-fa-sṳ cluster preservation & table parity verification:** `poj-webfont-subsetting/SKILL.md`
 *   **Whole .doc → PDF pipeline, stage scripts, NN_<title>_<descriptor> files:** `taigi-doc-pipeline/SKILL.md`
 *   **POJ/KPL conversion, tone placement, KonvertToPoj API:** `taigi-roman-orthography-converter/SKILL.md`
 *   **Han-Lo spacing, punctuation, foreign-word protection:** `taigi-han-lo-formatter/SKILL.md`
@@ -30,7 +34,8 @@ When asked to perform a Taigi task, silently read the `SKILL.md` in the matching
 *   **Terminology:** `taigi-terminology-guide/SKILL.md`
 
 ## Maintaining this repository
-*   Each skill is `<name>/SKILL.md` plus optional `scripts/`, `references/`, `assets/`. Keep SKILL.md under ~200 lines and push detail into `references/`.
-*   The `<name>.skill` files are zip archives of the skill directories (contents at the zip root). Regenerate them after editing a skill:
-    `cd <name> && rm -f ../<name>.skill && zip -qr ../<name>.skill . -x '.DS_Store' '*/__pycache__/*'`
+*   Each skill is `<name>/SKILL.md` plus optional `scripts/`, `tools/`, `references/`, `data/`, `templates/`, `assets/`. Keep SKILL.md concise and push detail into `references/`.
+*   For non-`poj-*` skills, regenerate `<name>.skill` zip archives after editing:
+    `cd <name> && rm -f ../<name>.skill && zip -qr ../<name>.skill . -x '*.DS_Store' '*/__pycache__/*' '*.pyc' 'examples/*'`
 *   `taigi-doc-pipeline/scripts/` and `taigi-document-typesetter/scripts/` are the canonical copies of the pipeline scripts; projects copy them and should not fork them silently.
+*   `poj-shared/` holds the single source of truth for the five POJ skills (`references/`, `data/`, `tools/`, `templates/`). After editing anything in `poj-shared/` or a `poj-*` skill, run `python3 scripts/sync_poj_skills.py` to distribute files, unify `.agents/` & `.claude/` symlinks, and rebuild the `<name>.skill` archives.

@@ -1,16 +1,18 @@
 # PehoejiSkills
 
-Thirteen agent skills for POJ font engineering, Taigi language processing, and document publishing. The nine language and publishing skills come from [Taigibun Agent Skills](https://github.com/Taigibun/taigibun-agent-skills).
+Fourteen agent skills for Taigi POJ & Hakka Pha̍k-fa-sṳ font engineering, Taigi language processing, and document publishing. The nine language and publishing skills come from [Taigibun Agent Skills](https://github.com/Taigibun/taigibun-agent-skills).
 
 ## Skills Included
 
-### POJ font engineering
+### POJ & Pha̍k-fa-sṳ font engineering
 
-* [poj-font-design-guideline](poj-font-design-guideline/SKILL.md) reviews a font or folder of fonts and produces one offline HTML report per face with visual evidence and copyable repair prompts. [Download the skill](poj-font-design-guideline.skill).
+See the [offline Why & How visual guide](docs/skill-guide.html) for the full Unicode background, Hakka Pha̍k-fa-sṳ support (`U+030A`, `ṳ/Ṳ`, `fi̍t/fi̊`), defect taxonomy (`I-01`–`I-11`), and 3-stage auto-refinement pipeline.
 
-* [poj-mark-design](.agents/skills/poj-mark-design/SKILL.md) guides the design and attachment of tone marks, dotted o and superscript nasal forms.
-* [poj-shaping-audit](.agents/skills/poj-shaping-audit/SKILL.md) checks normalization, positioning and fallback in built fonts. Its example commands use the [PehoejiFont tools](https://github.com/PehoejiFont/PehoejiFont.github.io/tree/main/tools).
-* [poj-webfont-subsetting](.agents/skills/poj-webfont-subsetting/SKILL.md) tracks missing or misplaced marks through WOFF2 subsetting and browser font selection.
+* [poj-auto-refine](poj-auto-refine/SKILL.md) orchestrates the closed 3-stage loop (Stage 1 POJ + Pha̍k-fa-sṳ build + Stage 2 2-part visual audit + fresh-critic multi-round refinement up to 5 rounds). [Download the skill](poj-auto-refine.skill).
+* [poj-mark-design](poj-mark-design/SKILL.md) adds/repairs Taigi POJ, Coastal (`o̤/ṳ`), KPL Tone 9 (`i̋/I̋`), superscript nasal (`ⁿ/ᴺ`), and Hakka Pha̍k-fa-sṳ (`U+030A` ring above, `ṳ/Ṳ` all tones, `y/Y`, `fi̍t/fi̊` shield) glyphs and OpenType anchors across TTF, OTF (`CFF `), Han-Lo CJK (`vmtx`), monospace, colour, and variable fonts. [Download the skill](poj-mark-design.skill).
+* [poj-font-design-guideline](poj-font-design-guideline/SKILL.md) generates the 7 HarfBuzz PNG plates and 2-part offline HTML report with fallback-blocked interactive specimens (`PojTofuTrap`) and copyable repair prompts. [Download the skill](poj-font-design-guideline.skill).
+* [poj-shaping-audit](poj-shaping-audit/SKILL.md) runs deterministic `NFC`/`NFD`/dot-first/tone-first normalization parity and context × feature HarfBuzz sweeps across POJ and Pha̍k-fa-sṳ. [Download the skill](poj-shaping-audit.skill).
+* [poj-webfont-subsetting](poj-webfont-subsetting/SKILL.md) preserves POJ & Pha̍k-fa-sṳ clusters through WOFF2 encoding/subsetting and verifies semantic `glyf`/OpenType table parity, HarfBuzz shaping parity, and zero `.notdef` counts. [Download the skill](poj-webfont-subsetting.skill).
 
 ### Pipeline
 *   **taigi-doc-pipeline**: The end-to-end orchestrator. Legacy Word `.doc` → fixed Unicode text → structured Markdown → GenYoMin2 TW `.docx` → outlined PDF, with the `NN_<title>_<descriptor>` naming convention, all five stage scripts, the stage-2 Kotlin fixer, and notes on what `textutil` does to old Word files.
@@ -33,10 +35,10 @@ Thirteen agent skills for POJ font engineering, Taigi language processing, and d
 
 ### With `npx skills` (recommended)
 
-Requires Node.js 22.20 or later. No clone needed — install all thirteen skills into your project, or one skill at a time:
+Requires Node.js 22.20 or later. No clone needed — install all fourteen skills into your project, or one skill at a time:
 
 ```sh
-# All thirteen skills
+# All fourteen skills
 npx skills add PehoejiKesi/PehoejiSkills --skill '*' -y
 
 # One skill only
@@ -100,7 +102,3 @@ gemini skills install ./taigi-roman-orthography-converter --scope user
 ## Contributing
 
 We welcome contributions! Please submit a pull request or open an issue to suggest improvements or add new skills.
-
-## Sample text copyright
-
-© Tân Lûi (陳雷). Permission to use this POJ and Han-Lo sample was granted only to Tá-káu Tâi-gí-bûn Chhiok-chìn Hia̍p-hōe (打狗台語文促進協會). The passage is not free to reuse. If you fork this repository, remove the passage from the skill’s `data/demo.json`, example HTML and any generated reports. Rebuild the `.skill` archive without the passage. [Original copyright notice](https://github.com/PehoejiKesi/PehoejiLayoutScript/blob/layout-script-0.9.0/README.md#sample-text-copyright)
