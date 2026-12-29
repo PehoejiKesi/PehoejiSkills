@@ -20,7 +20,7 @@ When asked to perform a Taigi task, silently read the `SKILL.md` in the matching
 
 *   **Closed-loop POJ & Pha̍k-fa-sṳ font addition, 2-part audit & multi-round auto-refinement:** `poj-auto-refine/SKILL.md`
 *   **Add/repair POJ & Pha̍k-fa-sṳ glyphs, style-matched marks (`U+030A`/`U+030D`/`U+0358`/`U+0324`) & OpenType anchors:** `poj-mark-design/SKILL.md`
-*   **Review POJ & Pha̍k-fa-sṳ font design and generate 7-plate offline HTML reports:** `poj-font-design-guideline/SKILL.md`
+*   **Review POJ & Pha̍k-fa-sṳ font design and generate 10-plate offline HTML reports:** `poj-font-design-guideline/SKILL.md`
 *   **Deterministic POJ & Pha̍k-fa-sṳ normalization & context×feature shaping sweep:** `poj-shaping-audit/SKILL.md`
 *   **WOFF2 POJ & Pha̍k-fa-sṳ cluster preservation & table parity verification:** `poj-webfont-subsetting/SKILL.md`
 *   **Whole .doc → PDF pipeline, stage scripts, NN_<title>_<descriptor> files:** `taigi-doc-pipeline/SKILL.md`

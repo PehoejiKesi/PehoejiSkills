@@ -19,6 +19,9 @@ Result keys (each item is [code, case, detail]):
   style_mismatches   clear-cut breaks of the font's design: a hard gate (prepare.py maps them to I-06, the dot to
                      I-03, the superscript nasals to I-04)
   style_advisory     smaller differences to judge by eye on plate 01 (rows "Style pairs", "STYLE ...")
+  style_compared     the added marks that were compared, e.g. "bar (upper)"
+  style_not_compared [mark, case, reason]: added marks that could not be isolated or have no relative in the original;
+                     no item about them means "not checked", so judge them by eye. The ring U+030A is never compared.
 Codes: lines, weight, texture, pixel, size, case-size, dot, dot-size, below, sup-weight, sup-shape, terminals.
 
 Measured per mark (font units, HarfBuzz-shaped, default features):
@@ -39,7 +42,7 @@ Usage:
   style_check.py BUILT_FONT --original ORIGINAL_FONT [--variations wght=400,wdth=100] [--out style.json]
 A variable original is set to the instance the built font was made from (OS/2 weight and width class) unless
 --variations says otherwise. Exit status is always 0. Needs only fontTools and uharfbuzz.
-style_fit.py repairs what this check finds on bar, macron, breve and dot.
+style_fit.py repairs much of what this check finds on bar, macron, breve, double acute and dots (TrueType only).
 """
 import argparse
 import json
@@ -622,6 +625,43 @@ def thickness(m, part="mid"):
     return m.get("stroke50") or m.get("envelope")
 
 
+def coverage(built, orig, data):
+    """Which added marks could really be compared. -> (compared names, [[mark, case, why not], ...]).
+
+    A mark that cannot be isolated, or that has no relative among the font's own marks, yields no style item; without
+    this list its absence would read like a pass."""
+    compared, missed = [], []
+    if orig is None:
+        return compared, missed
+    g = data["glyphs"]
+    straight = ("acute", "grave")
+    rels = {"bar": straight, "macron": straight, "breve": ("tilde", "circumflex", "caron") + straight,
+            "caron": ("circumflex",) + straight, "dblacute": ("acute",)}
+    for case in ("lower", "upper"):
+        own, made = data["own"][case], data["built"][case]
+
+        def note(name, texts, m, has_ref, what):
+            if any(can_render(orig, t) for t in texts) or not any(can_render(built, t) for t in texts):
+                return   # the original draws it itself, or the built font does not have it (I-01)
+            if m is None:
+                missed.append([name, case, "cannot be told apart from its letter"])
+            elif not has_ref:
+                missed.append([name, case, f"the original draws no {what} of this case"])
+            else:
+                compared.append(f"{name} ({case})")
+
+        for name, rel in rels.items():
+            note(name, [b + chr(MARKS[name][0]) for b in BASES[case]], made.get(name), any(k in own for k in rel),
+                 "acute" if name == "dblacute" else "accent")
+        o, u = ("o", "u") if case == "lower" else ("O", "U")
+        dots = [own.get("dotaccent"), data["own"]["lower"].get("dotaccent"), g.get("tittle"), g.get("period")]
+        note("dot U+0358", [o + "\u0358"], made.get("dot0358"), any(dots), "dot")
+        note("dots below U+0324", [o + "\u0324", u + "\u0324"], made.get("below0324"), "dieresis" in own, "diaeresis")
+        sup, letter, ch = ("sup_n", "n", "\u207f") if case == "lower" else ("sup_N", "N", "\u1d3a")
+        note(ch, [ch], g.get(sup), letter in g, "letter " + letter)
+    return compared, missed
+
+
 def _pixel(m):
     """Drawn only with horizontal and vertical edges: a pixel face."""
     return m is not None and (m.get("ortho") or 0) >= 0.97
@@ -904,8 +944,10 @@ def style_audit(font, original=None, variations=None):
     orig = Face(original, variations) if original else None
     data = collect(built, orig)
     hard, soft = judge(data) if orig is not None else ([], [])
+    compared, missed = coverage(built, orig, data)
     return {"font": Path(font).name, "original": Path(original).name if original else None,
-            "variations": variations, "style_mismatches": hard, "style_advisory": soft, "measured": data}
+            "variations": variations, "style_mismatches": hard, "style_advisory": soft,
+            "style_compared": compared, "style_not_compared": missed, "measured": data}
 
 
 def main():
@@ -915,6 +957,8 @@ def main():
     ap.add_argument("--variations", help="axis settings of a variable original, e.g. wght=400,wdth=100")
     ap.add_argument("--out", type=Path)
     a = ap.parse_args()
+    if a.original and not a.original.is_file():
+        ap.error(f"--original is not a file: {a.original}")
     var = dict((k, float(v)) for k, v in (kv.split("=") for kv in a.variations.split(","))) if a.variations else None
     res = style_audit(a.font, a.original, var)
     txt = json.dumps(res, ensure_ascii=False, indent=1)
@@ -925,6 +969,10 @@ def main():
     if not a.original:
         print("no --original given: nothing to compare with, measurements only", file=sys.stderr)
     print(f"{len(res['style_mismatches'])} style mismatch(es), {len(res['style_advisory'])} advisory", file=sys.stderr)
+    if a.original:
+        print(f"{len(res['style_compared'])} added mark(s) compared", file=sys.stderr)
+    for name, case, why in res["style_not_compared"]:
+        print(f"  not compared {name} ({case}): {why}", file=sys.stderr)
     for code, case, detail in res["style_mismatches"]:
         print(f"  MISMATCH {code} ({issue_of(code)}): {detail}", file=sys.stderr)
     for code, case, detail in res["style_advisory"]:

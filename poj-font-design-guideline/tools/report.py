@@ -82,6 +82,8 @@ def validate_style_gate(gates: dict, checks: dict) -> None:
         gid = issue_of(code)
         if checks[gid]["status"] != "issue":
             raise ValueError(f"Style mismatch '{code}: {detail}' requires {gid} to be marked 'issue'")
+    if gates.get("style_error") and checks["I-06"]["status"] == "pass":
+        raise ValueError("The style check could not be run, so I-06 cannot be marked 'pass'")
 
 
 def style_gate_row(gates: dict) -> tuple:
@@ -90,16 +92,24 @@ def style_gate_row(gates: dict) -> tuple:
     if "style_mismatches" not in gates:
         return (label, "N/A", True, "Not measured: this evidence predates the style gate; run prepare.py again.")
     if gates.get("style_error"):
-        return (label, "N/A", True, f"Could not be measured: {gates['style_error']}")
+        return (label, "Not run", False, f"The style check stopped with an error: {gates['style_error']}")
     if not gates.get("style_checked"):
         return (label, "N/A", True, "No --original reference provided (N/A): nothing to compare the added marks with.")
     sm, adv = gates["style_mismatches"], gates.get("style_advisory") or []
     if sm:
         return (label, f"Fail ({len(sm)})", False, "; ".join(d for _c, _k, d in sm[:4]) + (" …" if len(sm) > 4 else ""))
     tail = f" {len(adv)} smaller difference(s) to judge by eye on plate 01: " + "; ".join(d for _c, _k, d in adv[:2]) + (" …" if len(adv) > 2 else "") if adv else ""
+    missed = gates.get("style_not_compared") or []
+    if missed:
+        tail += " Not compared, judge by eye: " + "; ".join(f"{n} ({c}): {why}" for n, c, why in missed) + "."
+    done = gates.get("style_compared")
+    if done == []:
+        lead = "No added mark could be compared." if missed else "Nothing was added: the original already has these marks."
+        return (label, "N/A", True, lead + tail)
+    what = "The added marks" if done is None else f"{len(done)} added mark(s) ({', '.join(done)})"
     return (label, "Pass", True,
-            "Bar, macron, breve, dot and superscript nasals follow the line count, weight, size class and dot shape "
-            "of the font's own accents in both cases." + tail)
+            what + " follow the line count, weight, size class and dot shape of the font's own marks of the same case."
+            + tail)
 
 
 def apply_scope(gates: dict, scope: dict) -> dict:

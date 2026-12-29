@@ -223,6 +223,8 @@ def compute_hard_failures(gates: dict) -> list[str]:
             f"{ids}: {len(sm)} added mark(s) not drawn like the font's own marks of the same case "
             f"({'; '.join(detail for _code, _case, detail in sm[:3])})"
         )
+    if gates.get("style_error"):
+        hard_failures.append(f"I-06: the style check could not be run ({gates['style_error']})")
     return hard_failures
 
 
@@ -298,14 +300,16 @@ def prepare_evidence(font: Path, original: Path | None, dest: Path, deep_sweep: 
     # Style of the added marks against the font's own marks of the same case (needs the original)
     gates["style_checked"] = False
     gates["style_mismatches"], gates["style_advisory"] = [], []
+    gates["style_compared"], gates["style_not_compared"] = [], []
     if original and original.is_file():
         try:
             style = style_audit(font, original)
             gates["style_checked"] = True
-            gates["style_mismatches"], gates["style_advisory"] = style["style_mismatches"], style["style_advisory"]
+            for key in ("style_mismatches", "style_advisory", "style_compared", "style_not_compared"):
+                gates[key] = style[key]
             dest.mkdir(parents=True, exist_ok=True)
             (dest / "style.json").write_text(json.dumps(style, ensure_ascii=False, indent=1), encoding="utf-8")
-        except Exception as exc:  # a font HarfBuzz cannot draw must not stop the other gates
+        except Exception as exc:  # must not stop the other gates; compute_hard_failures() reports it
             gates["style_error"] = repr(exc)
 
     images = []
@@ -480,6 +484,13 @@ def main():
         parser.error(f"--original path does not exist: {args.original}")
     if folder and args.original and not args.original.is_dir():
         parser.error("For a folder input, supply an original directory with matching relative paths.")
+
+    if args.original and args.original.is_dir():
+        # without its original a face loses the style and lost-feature gates: never let that pass unnoticed
+        lost = [r for r in ((f.relative_to(args.input) if folder else Path(f.name)) for f in candidates)
+                if not (args.original / r).is_file()]
+        if lost:
+            parser.error(f"No original in {args.original} for: {', '.join(map(str, lost))}")
 
     for font in candidates:
         rel = font.relative_to(args.input) if folder else Path(font.name)

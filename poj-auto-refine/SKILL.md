@@ -42,7 +42,7 @@ python3 <SKILL_DIR>/tools/loop_runner.py record WORK_DIR --review WORK_DIR/round
 
 ## 4. Write idempotent fix script & advance round
 
-Read [`references/poj-knowledge-and-issues.md`](references/poj-knowledge-and-issues.md) for the relevant `I-01`–`I-11` invariants (for a style finding: `tools/style_fit.py SRC DST --original ORIG` redraws bar, macron, breve and dot after the font's own accents of each case, and `tools/style_check.py DST --original ORIG` shows what is left to draw by hand from the font's own outlines), then edit the generated stub `WORK_DIR/fixes/round_{k+1}_fix.py` (preserving the stub's `sys.argv[1]`/`sys.argv[2]` `SRC`/`DST` contract so `apply-fix` can stage and verify cleanly). Apply it and regenerate Round `k+1` plates:
+Read [`references/poj-knowledge-and-issues.md`](references/poj-knowledge-and-issues.md) for the relevant `I-01`–`I-11` invariants (for a style finding: `tools/style_fit.py SRC DST --original ORIG` redraws bar, macron, breve, double acute and dots after the font's own accents of each case (TrueType only; capitals placed through `GPOS` stay as they are), and `tools/style_check.py DST --original ORIG` shows what is left to draw by hand from the font's own outlines), then edit the generated stub `WORK_DIR/fixes/round_{k+1}_fix.py` (preserving the stub's `sys.argv[1]`/`sys.argv[2]` `SRC`/`DST` contract so `apply-fix` can stage and verify cleanly). Apply it and regenerate Round `k+1` plates:
 
 ```sh
 python3 <SKILL_DIR>/tools/loop_runner.py apply-fix WORK_DIR --script WORK_DIR/fixes/round_{k+1}_fix.py --summary "Fixed <defect>" [--deep]

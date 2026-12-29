@@ -24,7 +24,7 @@ Design invariants enforced:
      already built font; --no-neighbor-kerns switches it off.
   7. Added marks follow the font's own accents CASE BY CASE: after the build, style_fit.py measures the acute /
      grave / tilde / dot accent the source font draws for lowercase and for capitals and redraws an added tone-8
-     bar, macron, breve or U+0358 dot that differs in line count (double-line capitals), weight, capital size
+     bar, macron, breve, double acute or dot that differs in line count (double-line capitals), weight, capital size
      class, height band or dot shape. One stem weight is not a style. --no-style-fit switches it off; the result is
      in the summary under "style_fit" (`changed`, and `left` for what must be drawn by hand).
 """
