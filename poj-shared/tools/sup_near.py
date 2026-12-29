@@ -829,6 +829,8 @@ def fit(src, dst):
     log["touch_before"] = len(before["touch"]); log["touch_top"] = before["touch"][:12]; log["far_other"] = before["far_other"]; log["touch_other"] = before["touch_other"]; log["loose"] = len(before["loose"]); log["loose_top"] = before["loose"][:12]; log["ruled"] = before["ruled"]
     if m.mono: return stop("fixed pitch")
     if "GPOS" not in m.f or not m.f["GPOS"].table.LookupList: return stop("no GPOS")
+    if "kern" in m.f and not any(fr.FeatureTag == "kern" for fr in (m.f["GPOS"].table.FeatureList.FeatureRecord if m.f["GPOS"].table.FeatureList else [])):
+        return stop("only a legacy kern table: a GPOS kern feature would switch the font's own kerning off")
     was = {(c, r["text"]): r for c, g in sv.items() for r in g["rows"]}; skip = set(); carried = []
     # ruled faces: the filler rules of the build are extended to o̤ and ṳ first; the kerning is planned on that font
     data, nfill = fill_low(data)
@@ -891,14 +893,20 @@ def fit(src, dst):
 
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    if "--out" in sys.argv:
-        print(json.dumps(fit(args[0], sys.argv[sys.argv.index("--out") + 1]), ensure_ascii=False))
+    import argparse
+    ap = argparse.ArgumentParser(description="White before the raised n / N (U+207F, U+1D3A): list the pairs that stand too far from their letter or "
+                                             "touch it; with --out, move them by kerning. The module docstring has the rules.")
+    ap.add_argument("font", help="built font (.ttf / .otf); it is only read")
+    ap.add_argument("--out", metavar="DST", help="write the fitted font here and print the log as JSON")
+    ap.add_argument("--json", action="store_true", help="print the measurements as JSON (without --out)")
+    a = ap.parse_args()
+    if a.out:
+        print(json.dumps(fit(a.font, a.out), ensure_ascii=False))
     else:
-        r = check(args[0])
-        if "--json" in sys.argv: print(json.dumps(r, ensure_ascii=False))
+        r = check(a.font)
+        if a.json: print(json.dumps(r, ensure_ascii=False))
         else:
-            print(os.path.basename(args[0]) + (": fixed pitch" if r["mono"] else ":") + (f" pixel {r['pixel']}" if r["pixel"] else ""))
+            print(os.path.basename(a.font) + (": fixed pitch" if r["mono"] else ":") + (f" pixel {r['pixel']}" if r["pixel"] else ""))
             for c, g in r["groups"].items(): print(f"  {c:8} ordinary white {g['ordinary']:.3f} em, aim {g['aim']:.3f}, {g['pairs']} pairs, excess middle {g['excess_mid']:+.3f} max {g['excess_max']:+.3f}")
             for t, c, e, w in r["far"][:40]: print(f"  {t}  white {w:.3f} em, {e:+.3f} " + ("further off than after the plain letter" if "\u0324" in ud.normalize("NFD", t) else "over the aim"))
             for t, c, w, p_ in r["touch"][:40]: print(f"  {t}  TOUCHES: white {w:.3f} em; clear after {p_:.3f} em to the right")

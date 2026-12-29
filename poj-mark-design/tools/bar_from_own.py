@@ -166,6 +166,8 @@ def main():
     a = ap.parse_args()
     SOURCE, TURN, LEAN, HEIGHT, WIDTH, FIT = a.source, a.turn, a.lean, a.height, a.width, a.fit
     src_p, dst, orig_p = a.src, a.dst, a.original; font, orig = TTFont(src_p), TTFont(orig_p)
+    if "glyf" not in font or "glyf" not in orig: sys.exit("TrueType outlines only: draw the bar of a CFF font by hand")
+    if BAR not in (font.getBestCmap() or {}): sys.exit("IN has no U+030D: run build_poj.py first")
     cmap, glyf, hmtx = font.getBestCmap(), font["glyf"], font["hmtx"]; own = set(orig.getGlyphOrder())
     if BAR in orig.getBestCmap(): sys.exit("the original font has its own U+030D: nothing of ours to change")
     low = cmap[BAR]; new = [n for n in font.getGlyphOrder() if n not in own]

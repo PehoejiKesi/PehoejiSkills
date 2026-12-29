@@ -534,8 +534,9 @@ def mark_ink(face, base, mark_cp, where="above"):
             small = [c for c in small if (_key(c)[1] + _key(c)[3]) / 2 > bb[1] + 0.45 * (bb[3] - bb[1])]
         if small and len(small) <= 14:
             # some contours of the bare letter are not in the cluster: the letter is redrawn there (a lowered or
-            # narrowed capital), and what is left may hold pieces of it
-            return small, ("contours" if matched >= len(bc) else "redrawn")
+            # narrowed capital, a longer exit stroke), and what is left may hold pieces of it.  Not when the size and
+            # place test above set aside as many contours as the letter lost: then only the mark is left (Lobster).
+            return small, ("contours" if len(rest) - len(small) == len(bc) - matched else "redrawn")
         return None, "complex" if small else "merged"
     # the base is redrawn or merged with the mark: cut at the top (or bottom) of the bare letter
     pad = 0.006 * face.upm
@@ -1035,7 +1036,7 @@ def judge(data):
                 hard.append(["sup-weight", case, f"{tag} strokes are {s_['stroke']:.0f} units, {r:.2f}x those of "
                                                  f"{letter} ({l_['stroke']:.0f}); middle of the strokes {r50:.2f}x, "
                                                  f"stems {rr:.2f}x"])
-            elif not (SUP_AGREE_LOW <= r50 <= SUP_AGREE_HIGH):
+            elif r < SUP_LOW or r > SUP_HIGH or not (SUP_AGREE_LOW <= r50 <= SUP_AGREE_HIGH):
                 soft.append(["sup-weight", case, f"{tag} strokes differ from {letter}: lighter third {r:.2f}x, "
                                                  f"middle {r50:.2f}x, stems {rr:.2f}x; compare thin and thick "
                                                  f"strokes by eye"])

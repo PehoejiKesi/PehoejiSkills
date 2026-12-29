@@ -339,6 +339,8 @@ def prepare_evidence(font: Path, original: Path | None, dest: Path, deep_sweep: 
             gates["raised_n_touch"] = [] if near["mono"] else near.get("touch", [])[:40]
             gates["raised_n_loose"] = [] if near["mono"] else near.get("loose", [])[:40]
             gates["raised_n_ruled"] = bool(near.get("ruled"))
+            # the lists above are cut at 40 rows each; these are the full numbers
+            gates["raised_n_counts"] = {k: 0 if near["mono"] else len(near.get(k, [])) for k in ("far", "touch", "loose")}
         except Exception as exc:
             gates["raised_n_error"] = repr(exc)
 

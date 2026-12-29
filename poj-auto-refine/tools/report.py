@@ -123,7 +123,7 @@ def raised_n_gate_row(gates: dict) -> tuple:
     if not gates.get("raised_n_checked"):
         return (label, "N/A", True, "Not measured: sup_near.py is not part of this package.")
     white = gates.get("raised_n_white") or {}
-    if not white:
+    if not white or not any(v.get("pairs") for v in white.values()):
         return (label, "N/A", True, "The font has no raised nasal letter to measure.")
     aims = ", ".join(f"{k} {v['aim']:.3f} em" for k, v in white.items())
     if gates.get("raised_n_fixed_pitch"):
@@ -154,16 +154,20 @@ def raised_n_gate_row(gates: dict) -> tuple:
             parts.append("Further from o̤ or ṳ than from the plain letter: " + letters(far_low, lambda r: f"+{r[2]:.3f} em") + ".")
         if touch:
             parts.append("Touching the letter before it: " + letters(touch, lambda r: f"(clear after {r[3]:.3f} em)") + "."
-                         + (" This face draws writing rules with every glyph: a move to the right by kerning would break them. After o̤ and ṳ, sup_near.py --out extends the filler rules the build wrote for o and u; other touching pairs stay."
+                         + (" This face draws writing rules with every glyph: a move to the right by kerning would break them. After o̤ and ṳ, sup_near.py --out extends the filler rules (guidefill.N) that the font has for o and u; other touching pairs stay."
                             if gates.get("raised_n_ruled") else ""))
         if loose:
             parts.append("A tone mark is not placed on its letter by any rule and hangs after it: " + letters(loose, lambda r: "")
                          + ". Kerning would carry the mark along; it needs an anchor on this form of the letter.")
-        return (label, f"Review ({len(far) + len(touch) + len(loose)})", True,
+        counts = gates.get("raised_n_counts") or {"far": len(far), "touch": len(touch), "loose": len(loose)}
+        if sum(counts.values()) > len(far) + len(touch) + len(loose):
+            parts.append(f"(In all {counts['far']} too far, {counts['touch']} touching, {counts['loose']} loose; evidence.json lists the first 40 of each.)")
+        return (label, f"Review ({sum(counts.values())})", True,
                 " ".join(parts) + " Look at khòaⁿ siaⁿ-im sìⁿ-miâ SIAᴺ-IM; `sup_near.py FONT --out DST` moves the far and the touching pairs by kerning.")
     return (label, "Pass", True,
             "After every vowel with every tone, and after h, the raised letter stands no more than 0.05 em further off "
-            "than the font's ordinary letters stand from each other (that white: " + aims + "), "
+            "than the font's ordinary letters stand from each other (that white: " + aims + "), except under the diagonal of A and "
+            "where it has no room to come nearer, "
             + ("and the letters of this font touch each other by design, the raised letter too."
                if manner else "and it touches none of them."))
 

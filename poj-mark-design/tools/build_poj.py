@@ -2676,6 +2676,8 @@ def build_poj(src_path: Path, dst_path: Path, mode="auto", instance_spec=None, k
                     if tuck >= max(1, u(0.025)):
                         pair_map.setdefault(sup_gn, {})[g_hyphen] = -tuck
 
+        if "kern" in font and not _gpos_has_kern(font):
+            pair_map = {}  # only a legacy kern table: a GPOS kern feature would switch the font's own kerning off
         if pair_map:
             first_sorted = sorted(pair_map.keys(), key=font.getGlyphID)
             st = ot.PairPos()
