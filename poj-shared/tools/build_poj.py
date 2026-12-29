@@ -2921,7 +2921,7 @@ def fix_neighbor_clearance(font_path: Path, out_path: Path = None, max_passes: i
                 why = "native-overlap"
             elif not single and (len(h["ng"]) != 1 or tg_marks[0] or not all(tg_marks[1:])):
                 why = "decomposed"
-            elif scan.joined(h["neigh"], h["target_nfd"][0], h["side"]):
+            elif h.get("joined") or scan.joined(h["neigh"], h["target_nfd"][0], h["side"]):
                 why = "joined"
             elif text in accepted and h["gap"] <= accepted[text][2] + 1:
                 why = "unresolved"  # the kern is applied but the mark did not move away: take it out again
