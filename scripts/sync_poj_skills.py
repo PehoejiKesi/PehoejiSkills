@@ -22,12 +22,12 @@ DEFAULT_WEB_REPO = Path(
 
 POJ_SKILLS = {
     "poj-mark-design": {
-        "tools": ["build_poj.py", "context_sweep.py", "style_check.py", "style_fit.py", "bar_from_own.py", "style_sheet.py", "sup_near.py", "mark_place.py"],
+        "tools": ["build_poj.py", "context_sweep.py", "style_check.py", "style_fit.py", "bar_from_own.py", "style_sheet.py", "sup_near.py", "mark_place.py", "dot_near.py"],
         "templates": [],
         "obsolete": [],
     },
     "poj-font-design-guideline": {
-        "tools": ["prepare.py", "context_sweep.py", "style_check.py", "style_sheet.py", "sup_near.py", "mark_place.py", "report.py", "demo.py", "tofu_font.py"],
+        "tools": ["prepare.py", "context_sweep.py", "style_check.py", "style_sheet.py", "sup_near.py", "mark_place.py", "dot_near.py", "report.py", "demo.py", "tofu_font.py"],
         "templates": ["report.html"],
         "obsolete": [
             "data/demo.json",
@@ -37,7 +37,7 @@ POJ_SKILLS = {
         ],
     },
     "poj-shaping-audit": {
-        "tools": ["context_sweep.py", "style_check.py", "sup_near.py", "mark_place.py", "prepare.py"],
+        "tools": ["context_sweep.py", "style_check.py", "sup_near.py", "mark_place.py", "dot_near.py", "prepare.py"],
         "templates": [],
         "obsolete": [],
     },
@@ -56,6 +56,7 @@ POJ_SKILLS = {
             "style_sheet.py",
             "sup_near.py",
             "mark_place.py",
+            "dot_near.py",
             "prepare.py",
             "report.py",
             "demo.py",
