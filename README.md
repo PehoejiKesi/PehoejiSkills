@@ -11,7 +11,7 @@ See the [offline Why & How visual guide](docs/skill-guide.html) for the full Uni
 * [poj-auto-refine](poj-auto-refine/SKILL.md) orchestrates the closed 3-stage loop (Stage 1 POJ + Pha̍k-fa-sṳ build + Stage 2 2-part visual audit + fresh-critic multi-round refinement up to 5 rounds). [Download the skill](poj-auto-refine.skill).
 * [poj-mark-design](poj-mark-design/SKILL.md) adds/repairs Taigi POJ, Coastal (`o̤/ṳ`), KPL Tone 9 (`i̋/I̋`), superscript nasal (`ⁿ/ᴺ`), and Hakka Pha̍k-fa-sṳ (`U+030A` ring above, `ṳ/Ṳ` all tones, `y/Y`, `fi̍t/fi̊` shield) glyphs and OpenType anchors across TTF, OTF (`CFF `), Han-Lo CJK (`vmtx`), monospace, colour, and variable fonts. [Download the skill](poj-mark-design.skill).
 * [poj-font-design-guideline](poj-font-design-guideline/SKILL.md) generates the 10 HarfBuzz PNG plates and 2-part offline HTML report with fallback-blocked interactive specimens (`PojTofuTrap`) and copyable repair prompts. [Download the skill](poj-font-design-guideline.skill).
-* [poj-shaping-audit](poj-shaping-audit/SKILL.md) runs deterministic `NFC`/`NFD`/dot-first/tone-first normalization parity and context × feature HarfBuzz sweeps across POJ and Pha̍k-fa-sṳ. [Download the skill](poj-shaping-audit.skill).
+* [poj-shaping-audit](poj-shaping-audit/SKILL.md) runs deterministic `NFC`/`NFD`/dot-first/tone-first normalization parity and context × feature HarfBuzz sweeps across POJ and Pha̍k-fa-sṳ. `text_check.py` checks running text (hyphen after `ⁿ`, marks inside words, tone 6); `apple_check.py` compares Apple's engine with HarfBuzz on macOS. [Download the skill](poj-shaping-audit.skill).
 * [poj-webfont-subsetting](poj-webfont-subsetting/SKILL.md) preserves POJ & Pha̍k-fa-sṳ clusters through WOFF2 encoding/subsetting and verifies semantic `glyf`/OpenType table parity, HarfBuzz shaping parity, and zero `.notdef` counts. [Download the skill](poj-webfont-subsetting.skill).
 
 ### Pipeline
@@ -95,6 +95,7 @@ gemini skills install ./taigi-roman-orthography-converter --scope user
 *   **macOS** for stages 1 and 5: `textutil` (built in) and **Microsoft Word for Mac** driven by AppleScript (first run asks for Automation permission).
 *   **pandoc** and **Ghostscript**: `brew install pandoc ghostscript`. **poppler** for rendering checks: `brew install poppler`.
 *   **Python 3** (standard library only) for the structurer and typesetter scripts.
+*   **fontTools, uharfbuzz, Pillow, shapely and skia-pathops** for the POJ font skills; the Swift compiler (`xcode-select --install`) for `apple_check.py`.
 *   **JDK 17 or 21** for the stage-2 Kotlin fixer, with the `KonvertToPOJ` and `KonvertLegacyPOJ` repositories as git submodules (they are not on Maven Central).
 *   **GenYoMin2 TW** fonts from https://github.com/ButTaiwan/genyo-font installed in `~/Library/Fonts/`.
 *   **LibreOffice** only if you want `.odt` copies. Do not use it for PDF.
