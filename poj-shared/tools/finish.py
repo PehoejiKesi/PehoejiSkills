@@ -12,8 +12,10 @@ Runs in this order, each step only where the font needs it (build_poj.py calls i
   premade.py      one glyph per written letter with its marks, in fonts that have no rules for placing marks at all
   caron_room.py   a little more space for a pair where the caron runs into the letter beside it and the font's own circumflex does not; joined letters are left alone
   guide_lines.py  the same space, and the room of the anchored dot, in fonts with printed guide lines: kerning would cut the lines, so the first letter gets a wider copy with longer lines
+  optional_forms.py  ǒ͘ ǒ̤ ṳ̌ in an optional form of the letter (small capitals, final and other alternates) where the last mark has no place and ô͘ ô̤ ṳ̂ have one
   bigkern.py      our own kerning pairs as a class table where a glyph number is 32768 or more (Apple's engine does not find the pair otherwise);
                   needs --original, so that the designer's pairs stay as they are
+  boxes()         the stored box of letters built from a mark that was changed
   mark_order.py   the lookups that attach marks after all lookups that change an advance width (always the last step): Apple's engine attaches a mark at once and does not move it later
 Needs shapely and skia-pathops besides fontTools and uharfbuzz; without them only mark_order.py and bigkern.py run ("skipped" in the log).
 Prints a JSON log.  Outlines, widths and rules that no step names stay as they are.
@@ -34,6 +36,28 @@ import mark_order  # noqa: E402
 def _tags(f, table):
     t = f[table].table if table in f else None
     return {r.FeatureTag for r in t.FeatureList.FeatureRecord} if t is not None and t.FeatureList else set()
+
+
+def boxes(f):
+    """Letters built from a mark that was changed keep their old stored box, and renderers cut the ink off at it: store the box of the parts.  -> number of glyphs"""
+    from fontTools.misc.roundTools import otRound
+    g, m, n = f["glyf"], f["hmtx"], 0
+    for k in f.getGlyphOrder():
+        x = g[k]
+        if not x.isComposite() or not hasattr(x, "xMin"):
+            continue
+        c = x.getCoordinates(g)[0]
+        if not len(c):
+            continue
+        X, Y = [p[0] for p in c], [p[1] for p in c]
+        t = [otRound(v) for v in (min(X), min(Y), max(X), max(Y))]
+        if all(abs(a - b) <= 1 for a, b in zip(t, (x.xMin, x.yMin, x.xMax, x.yMax))):
+            continue
+        if m[k][1] == x.xMin:
+            m[k] = (m[k][0], t[0])
+        x.xMin, x.yMin, x.xMax, x.yMax = t
+        n += 1
+    return n
 
 
 def joined_anchored_dot(f):
@@ -65,9 +89,10 @@ def run(data, original=None, family=None, tone6=True, hyphen=True, anchored_dot=
         import caron_lift
         import caron_room
         import guide_lines
+        import optional_forms
     except ImportError as exc:
         T6 = None
-        log["skipped"] = f"dot_anchor, tone6, caron_anchor, caron_lift, caron_room, guide_lines, premade, hyphen: {exc}"
+        log["skipped"] = f"dot_anchor, tone6, caron_anchor, caron_lift, caron_room, guide_lines, optional_forms, premade, hyphen: {exc}"
     if T6 and glyf and "gvar" not in f:
         if anchored_dot and joined_anchored_dot(f):
             import dot_anchor
@@ -118,8 +143,15 @@ def run(data, original=None, family=None, tone6=True, hyphen=True, anchored_dot=
             if log["caron_room"]:
                 data = T6.dump(f)
                 f = T6.openf(data)
+        if tone6 and "ccmp" in _tags(f, "GSUB"):
+            log["optional_forms"] = optional_forms.apply(f)
+            if log["optional_forms"]:
+                data = T6.dump(f)
+                f = T6.openf(data)
+        log["boxes"] = boxes(f)
+        touched |= bool(log["boxes"])
     elif T6:
-        log["skipped"] = "dot_anchor, tone6, caron_anchor, caron_lift, caron_room, guide_lines, premade: only for static TrueType outlines"
+        log["skipped"] = "dot_anchor, tone6, caron_anchor, caron_lift, caron_room, guide_lines, optional_forms, premade: only for static TrueType outlines"
     if T6 and hyphen and not f["post"].isFixedPitch and "GPOS" in f and "hyphen" not in log:  # outlines that the steps above cannot change
         log["hyphen"] = HY.apply(f)
         touched |= bool(log["hyphen"].get("done"))

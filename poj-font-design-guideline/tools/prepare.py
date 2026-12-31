@@ -20,7 +20,7 @@ that a tone mark or a stroke keeps further off, and "dot_touch" (advisory) those
 What only shows in running text (text_check.py), gate "text": the hyphen that starts under the raised n (hard from 0.04 em on), marks that stand elsewhere
 on the forms a letter takes inside words (hard), a caron beside its letter (hard, named by letter); advisory: a dot of o͘ that an anchor sets
 too far off, a dot of another shape than the font's own dots or over the middle of the letter, a raised n of full height, a raised N
-with thin strokes, and the other faults of tone 6, which is optional.
+with thin strokes, gaps in printed writing lines, and the other faults of tone 6, which is optional.
 
 The same text in Apple's engine (apple_check.py), gate "apple": hard when a mark, the white or a glyph differs from HarfBuzz by 0.05 em or more.  On other
 systems than macOS, or without the Swift compiler, the gate says that it was not checked; it never passes silently.

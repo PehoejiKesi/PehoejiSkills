@@ -138,7 +138,7 @@ class Unwritten(unittest.TestCase):
 class RunningText(unittest.TestCase):
     def test_clean_font_is_quiet(self):
         r = check(font())
-        for key in ("hyphen_under", "dot_shape", "raised_n_size", "word_marks", "tone6_beside", "tone6_touch", "tone6_faults"):
+        for key in ("hyphen_under", "dot_shape", "raised_n_size", "word_marks", "tone6_beside", "tone6_touch", "tone6_faults", "tone6_raised_n", "tone6_optional", "line_breaks"):
             self.assertEqual(r[key], [], key)
 
     def test_hyphen_under_the_raised_n(self):
@@ -156,6 +156,21 @@ class RunningText(unittest.TestCase):
         r = check(font(change=lower))
         self.assertIn("ǎ", [x[0] for x in r["tone6_touch"]])
         self.assertEqual(r["tone6_beside"], [])
+
+    def test_caron_that_runs_into_the_raised_n(self):
+        def wide(glyphs, adv):  # a caron with wide arms, at the height of the raised n
+            glyphs["caron"] = rect((-300, 20, 300, 60))
+        r = check(font(change=wide))
+        self.assertIn("ǎⁿ", [x[0] for x in r["tone6_raised_n"]])
+
+    def test_gap_in_printed_lines(self):
+        def lines(glyphs, adv):
+            for n in list(glyphs):
+                if adv.get(n):
+                    glyphs[n] = rect((0, -200, adv[n], -190), (0, 300, adv[n], 310), (100, 0, 200, 250))
+        self.assertEqual(check(font(change=lines))["line_breaks"], [])
+        cut = "feature kern { pos h o 60; } kern;"
+        self.assertIn("hǒ", [x[0] for x in check(font(change=lines, after=cut))["line_breaks"]])
 
     def test_raised_n_of_full_height(self):
         def tall(glyphs, adv):

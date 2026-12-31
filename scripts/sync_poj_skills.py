@@ -23,7 +23,7 @@ DEFAULT_WEB_REPO = Path(
 # The checks in running text and in Apple's engine, called by prepare.py; mark_order.py is also used by sup_near.py and dot_near.py
 CHECKS = ["text_check.py", "apple_check.py", "mark_order.py"]
 # finish.py, the last pass over a built font, and the steps it calls
-FINISH = ["finish.py", "tone6.py", "hyphen.py", "dot_anchor.py", "caron_anchor.py", "caron_lift.py", "caron_room.py", "guide_lines.py", "premade.py", "bigkern.py", "glyph_ops.py", "ink_area.py"]
+FINISH = ["finish.py", "tone6.py", "hyphen.py", "dot_anchor.py", "caron_anchor.py", "caron_lift.py", "caron_room.py", "guide_lines.py", "optional_forms.py", "premade.py", "bigkern.py", "glyph_ops.py", "ink_area.py"]
 
 POJ_SKILLS = {
     "poj-mark-design": {

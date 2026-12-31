@@ -147,6 +147,8 @@ def text_gate_rows(gates: dict) -> list:
         notes = [f"The caron may run into its letter: {names('tone6_touch')}."] if t["tone6_touch"] else []
         notes += [f"Other place than the circumflex: {names('tone6_faults', lambda x: f'{x[0]} ({x[1]})')}."] if t["tone6_faults"] else []
         notes += [f"Cannot be shown: {names('tone6_missing', str)}."] if t["tone6_missing"] else []
+        notes += [f"The caron comes too close to the raised letter: {names('tone6_raised_n')}."] if t.get("tone6_raised_n") else []
+        notes += [f"In optional forms the dot of ǒ͘ has no place: {names('tone6_optional', lambda x: f'{x[1]} ({x[0]})')}."] if t.get("tone6_optional") else []
         own = f" The designer's own ready-made letters, not judged: {names('tone6_designers')}." if t["tone6_designers"] else ""
         if "tone6" in hard:
             rows.append((six, f"Fail ({n.get('tone6_beside', len(t['tone6_beside']))})", False, " ".join([". ".join(map(first, hard["tone6"])) + ". The letter has no anchor for the caron."] + notes) + own))
@@ -158,6 +160,7 @@ def text_gate_rows(gates: dict) -> list:
         size, thin = ([x for x in t["raised_n_size"] if x[1] == k] for k in ("size", "thin"))
         notes += [f"Raised letter of nearly full height: {', '.join(x[0] for x in size)}."] if size else []
         notes += [f"The strokes of ᴺ have {thin[0][2]:.0%} of the width of those of ⁿ."] if thin else []
+        notes += [f"The printed writing lines have gaps: {names('line_breaks', lambda x: f'{x[0]} {x[1]:.3f} em')}."] if t.get("line_breaks") else []
         rows.append((drawn, "Review" if notes else "Pass", True, " ".join(notes) or "The dot has the shape of the font's dots and stands at the right; ⁿ and ᴺ are small and of one weight."))
     a = gates.get("apple")
     if not a or not a.get("checked"):

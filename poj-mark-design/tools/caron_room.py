@@ -73,7 +73,7 @@ def measure(I,near=NEAR):
         w=gap(c,h,ph[0],1) if side else gap(h,c,ph[0],0)
         if w is None or w[0]<q[0]+.012: continue
         jo=not side and False
-        r=I.run((c+('\u0131' if l=='i' else l)) if side else (('\u0131' if l=='i' else l)+c)); x=[I.put(g) for g in r]; jo=len(x)>1 and x[0].distance(x[-1])<.002*u if len(r)==2 else False
+        r=I.run((c+('\u0131' if l=='i' else l)) if side else (('\u0131' if l=='i' else l)+c)); x=[I.put(g) for g in r]; jo=len(x)>1 and x[0].distance(x[-1])<.002*u if len(r)==2 and not raised else False      # the raised n is never joined
         k=tuple(tuple(g[0] for g in I.run(x)) for x in ((c,t) if side else (t,c))); inside.pop(k,None)
         out.append([(c+t) if side else (t+c),round(q[0],4),round(w[0],4),bool(jo),(c,t) if side else (t,c)])
     return out+list(inside.values())
@@ -115,11 +115,12 @@ def table(f,I,D):
             if i not in r.Feature.LookupListIndex: r.Feature.LookupListIndex.append(i); r.Feature.LookupCount=len(r.Feature.LookupListIndex)
     else:
         import hyphen; hyphen.feature(f,i)
-def apply(f,rounds=6):
+def apply(f,rounds=6,more=10):
+    """more: further rounds for the raised n alone, which wide capitals need"""
     from glyph_ops import Ops
     done={}
-    for _ in range(rounds):
-        o=Ops(f); I=o.I; u=I.u; M=[m for m in measure(I) if not m[3]]
+    for r in range(rounds+more):
+        o=Ops(f); I=o.I; u=I.u; M=[m for m in measure(I) if not m[3] and (r<rounds or '\u207f' in m[0] or '\u1d3a' in m[0])]
         if not M: break
         P=[]
         for t,g,h,_,ab in M: v=round((min(h,AIM)-g)*u); done[t]=done.get(t,0)+v; P.append((ab,v))

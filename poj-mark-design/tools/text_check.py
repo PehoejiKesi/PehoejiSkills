@@ -20,7 +20,11 @@ tone6_beside    [text, em]: the caron stands beside its letter: its middle is mo
 tone6_touch     [text, pieces, pieces with the circumflex]: the caron runs into its letter: the drawn ink has fewer separate shapes than the letter with its circumflex, and
                 no more than the plain letter.  To judge by eye: in pixel, chart and very heavy designs the marks touch by design.
 tone6_faults    [text, what, em, em]: caron at another height or place than the circumflex, dot of ǒ͘ elsewhere than in ô͘, dot of i left, another letter than with the other tones.
-tone6_missing   letters with tone 6 that the font cannot show.  Tone 6 is optional: these three lists are advisory.
+tone6_missing   letters with tone 6 that the font cannot show.  Tone 6 is optional: tone6_touch, tone6_faults, tone6_missing, tone6_raised_n and
+                tone6_optional are advisory.
+tone6_raised_n  [text, white in em, white with the circumflex (0.03: that or more)]: the caron comes closer than NEAR_N to the raised n after it, and the circumflex does not.
+tone6_optional  [feature, text]: ǒ͘ in an optional form of the letter (small capitals, final and other alternates): the dot has no place there, although ô͘ has one.
+line_breaks     [text, em]: a gap in the printed writing lines of a school hand, which the plain letters n o do not show (extra space given by kerning cuts the lines).
 tone6_designers ready-made letters of the designer's file (--original), same drawing, that would be in one of the lists above.  Never redrawn, listed apart.
 Without --original the designer's own drawings cannot be told from added ones; ready-made ň and Ň are then listed under tone6_designers, since most fonts bring them.
 What the designer's file does in the same way is not listed under hyphen_under and raised_n_size.
@@ -45,6 +49,7 @@ FULL, THIN = 0.80, 0.78                 # share of the height of n / of the stro
 WORD_X, WORD_Y = 0.10, 0.16             # em: inside a word against the letter alone
 ASIDE6, HIGH6, DOT6, BESIDE = 0.08, 0.09, 0.10, 0.12  # em: tone 6
 CAR, DOT, LOW = "\u030c", "\u0358", "\u0324"
+NEAR_N, LINE = 0.015, 0.01              # em
 REFS = "\u0301\u0300\u0302\u0304"
 JOIN = ("cnct", "guide", "entr")        # joining strokes and writing lines of school hands
 nfc = lambda s: ud.normalize("NFC", s)
@@ -442,6 +447,116 @@ def tone6_ink(T):
     return aside, touch
 
 
+# ---- the caron beside the raised n
+def white(A, B, near):
+    """smallest distance between two sets of outlines, exact below near (above it: at least near); 0 where they cross"""
+    def seg(p, a, b):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        k = max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / ((dx * dx + dy * dy) or 1)))
+        return math.hypot(p[0] - a[0] - k * dx, p[1] - a[1] - k * dy)
+
+    def edges(C, b):  # only those that come near the box b
+        return [(p, q) for c in C for p, q in zip(c, c[1:] + c[:1]) if p != q and max(p[0], q[0]) > b[0] - near and min(p[0], q[0]) < b[2] + near
+                and max(p[1], q[1]) > b[1] - near and min(p[1], q[1]) < b[3] + near]
+
+    side = lambda a, b, p: (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+    P, Q = edges(A, M.box(B)), edges(B, M.box(A))
+    best = near
+    for a, b in P:
+        x0, x1, y0, y1 = min(a[0], b[0]) - best, max(a[0], b[0]) + best, min(a[1], b[1]) - best, max(a[1], b[1]) + best
+        for c, d in Q:
+            if max(c[0], d[0]) < x0 or min(c[0], d[0]) > x1 or max(c[1], d[1]) < y0 or min(c[1], d[1]) > y1:
+                continue
+            if side(a, b, c) * side(a, b, d) < 0 and side(c, d, a) * side(c, d, b) < 0:
+                return 0
+            best = min(best, seg(a, c, d), seg(b, c, d), seg(c, a, b), seg(d, a, b))
+    return best
+
+
+def beside_raised(T):
+    out = []
+    for n, letters in (("ⁿ", "aeioumnAEIOUMN"), ("ᴺ", "AEIOUMN")):
+        if ord(n) not in T.cm:
+            continue
+        for l in letters:
+            for d in ("", DOT) if l in "oO" and 0x358 in T.cm else ("",):
+                w = []
+                for t in (CAR, "\u0302"):
+                    s = nfc(l + t) + d
+                    g = T.shape(s + n)
+                    a, b = ([c for x in g if (x[3] >= len(s)) == k for c in T.ink(x)] for k in (False, True)) if g else ([], [])
+                    w.append(round(white(a, b, 0.03 * T.u) / T.u, 3) if a and b else None)
+                    if w[-1] is None or w[0] >= NEAR_N:
+                        break
+                if len(w) == 2 and None not in w and w[1] >= w[0] + 0.01:
+                    out.append([nfc(l + CAR) + d + n, *w])
+    return out
+
+
+# ---- optional forms
+def glyphs(T, s, feature=None):
+    """[(glyph name, x offset, y offset, advance)]"""
+    import uharfbuzz as hb
+    b = hb.Buffer()
+    b.add_str(s)
+    b.guess_segment_properties()
+    hb.shape(T.S.font, b, {feature: True} if feature else {})
+    return [(T.order[i.codepoint], p.x_offset, p.y_offset, p.x_advance) for i, p in zip(b.glyph_infos, b.glyph_positions)]
+
+
+def optional(T):
+    t = T.S.tt["GSUB"].table if "GSUB" in T.S.tt else None
+    if t is None or not t.FeatureList or 0x358 not in T.cm:
+        return []
+    loose = lambda g: len(g) > 1 and g[-1][0].startswith(T.cm[0x358]) and not g[-1][1] and not g[-1][2]
+    out = []
+    for f in sorted({r.FeatureTag for r in t.FeatureList.FeatureRecord}):
+        if f not in ("smcp", "c2sc", "fina", "salt") and not re.match(r"ss\d\d$", f):
+            continue
+        for l in "oO":
+            c, h = nfc(l + CAR) + DOT, nfc(l + "\u0302") + DOT
+            if loose(glyphs(T, c, f)) and not loose(glyphs(T, h, f)) and not loose(glyphs(T, c)):
+                out.append([f, c])
+    return out
+
+
+# ---- printed writing lines
+def line_breaks(T):
+    memo = {}
+
+    def lines(n):
+        if n not in memo:
+            r = []
+            for c in T.S.contours(T.S.tt.getGlyphID(n)) or []:
+                x0, y0, x1, y1 = M.box([c])
+                if y1 - y0 < 0.03 * T.u and (n.startswith("guide") or x1 - x0 > 0.05 * T.u) and len(set(c)) <= 4 and x1 > x0:
+                    r.append((x0, x1, round(y0)))
+            memo[n] = r
+        return memo[n]
+
+    def worst(s):
+        x, rows, m = 0, {}, 0
+        G = glyphs(T, s)
+        if any(g[0] == ".notdef" for g in G):
+            return 0, 0
+        for n, dx, dy, adv in G:
+            for a, b, y in lines(n):
+                rows.setdefault(y + dy, []).append((x + dx + a, x + dx + b))
+            x += adv
+        for r in rows.values():
+            r.sort()
+            e = r[0][1]
+            for a, b in r[1:]:
+                m, e = max(m, a - e), max(e, b)
+        return m / T.u, len(rows)
+
+    if any(worst(l)[1] < 2 for l in "noTki" if ord(l) in T.cm):  # lines under some letters only are part of the design
+        return []
+    plain = worst("no")[0]
+    S = ["hōaⁿ-kin", "kó͘ⁿ-", "KÒ͘ᴺ-", "o͘t", "o̍͘h", "Tō͘"] + [nfc(p + l + CAR + q) for p in "Tkh" for l in "aeioumn" for q in ("", "ⁿ", "n")]
+    return [[s, round(w, 3)] for s in S for w, _ in [worst(s)] if w > plain + LINE]
+
+
 def check(path, original=None):
     path = Path(path)
     T = Text(path.read_bytes())
@@ -458,6 +573,7 @@ def check(path, original=None):
     r["word_marks"] = words(T)
     bad, r["tone6_missing"] = tone6(T)
     aside, touch = tone6_ink(T)
+    r["tone6_raised_n"], r["tone6_optional"], r["line_breaks"] = beside_raised(T), optional(T), line_breaks(T)
     ready = {}
 
     def designers(t):

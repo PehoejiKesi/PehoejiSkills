@@ -79,7 +79,10 @@ Every font claiming full Taigi POJ & Hakka Pha̍k-fa-sṳ support must render bo
    - A caron can lack an anchor on a single letter although every other mark has one (Arizonia, `M̌` stood right of the `M`). Measure its middle against the font's own circumflex, acute and macron on the same letter: more than 0.12 em from all of them is a fault. It gets the anchor of the breve or circumflex (`caron_anchor.py`).
    - The point of the caron hangs lower than the feet of the circumflex, so it can run into the letter. Then all small letters (or all capitals) go up by one amount, never a single letter (`caron_lift.py`). In pixel, chart and very heavy faces touching is the design.
    - Where the caron touches the letter beside it and the font's own circumflex does not, that pair gets a little more space. Letters that are joined by design are left alone (`caron_room.py`). In a font with printed guide lines, kerning would cut the lines, so the first letter gets a wider copy with longer lines (`guide_lines.py`).
-   - Order of the steps: `tone6`, `hyphen`, `caron_anchor`, `caron_lift`, `premade`, `caron_room`, `bigkern`, and `mark_order` always last.
+   - The raised n after a caron needs the same look as every other pair: the wide top of the caron reaches over the letter's right side, so `ǎⁿ` can touch where `âⁿ` does not (`caron_room.py`; `text_check.py` lists `tone6_raised_n`).
+   - Optional settings take other letter forms (small capitals, final and other alternates). `ǒ͘` typed as ready letter plus dot needs a place for the dot on those too (`optional_forms.py`; listed under `tone6_optional`).
+   - A letter built from a mark that you change keeps its old stored box, and some renderers cut the ink off there. Store the boxes again (`finish.py` does it).
+   - Order of the steps: `tone6`, `hyphen`, `caron_anchor`, `caron_lift`, `premade`, `caron_room`, `optional_forms`, `boxes`, `bigkern`, and `mark_order` always last.
 
 ---
 
